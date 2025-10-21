@@ -8,28 +8,23 @@ from typing import Optional
 
 # ---- .env ----
 from dotenv import load_dotenv
+import os
+
+# Загружаем .env, если он есть (для локальной разработки)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-load_dotenv(os.path.join(BASE_DIR, ".env"))
+dotenv_path = os.path.join(BASE_DIR, ".env")
+if os.path.exists(dotenv_path):
+    load_dotenv(dotenv_path)
+else:
+    load_dotenv()  # Render использует переменные окружения напрямую
 
-# aiogram v3.x
-from aiogram import Bot, Dispatcher, F, types, Router
-from aiogram.filters import CommandStart, Command
-from aiogram.fsm.state import StatesGroup, State
-from aiogram.fsm.context import FSMContext
-from aiogram.fsm.storage.memory import MemoryStorage
-from aiogram.utils.markdown import hlink
-from aiogram.enums import ChatType, ParseMode
-from aiogram.client.default import DefaultBotProperties
-
-# ======== Глобальные ========
-ACTIVE_TICKETS: dict[int, int] = {}
-
-# --- токен/чат менеджеров только из окружения (.env) ---
+# --- токен/чат менеджеров только из окружения (.env или Render) ---
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 MANAGER_CHAT_ID = int(os.getenv("MANAGER_CHAT_ID", "0"))
 
-# CSV — рядом с кодом (или перезапиши в .env переменной LEADS_CSV)
-LEADS_CSV = os.getenv("LEADS_CSV", os.path.join(BASE_DIR, "leads.csv"))
+if not BOT_TOKEN:
+    print("❌ Ошибка: переменная BOT_TOKEN не найдена. Проверь настройки Render (Environment Variables).")
+    exit(1)
 
 # ---------- Texts ----------
 T = {
